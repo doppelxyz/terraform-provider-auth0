@@ -241,10 +241,28 @@ func NewResource() *schema.Resource {
 							Description:  "The HTTP endpoint to send streaming logs.",
 						},
 						"http_authorization": {
-							Type:        schema.TypeString,
-							Optional:    true,
-							Sensitive:   true,
-							Description: "Sent in the HTTP \"Authorization\" header with each request.",
+							Type:      schema.TypeString,
+							Optional:  true,
+							Sensitive: true,
+							Description: "Sent in the HTTP \"Authorization\" header with each request. " +
+								"**Note:** For better security, consider using `http_authorization_wo` instead.",
+						},
+						"http_authorization_wo": {
+							Type:          schema.TypeString,
+							Optional:      true,
+							WriteOnly:     true,
+							Sensitive:     true,
+							ConflictsWith: []string{"sink.0.http_authorization"},
+							RequiredWith:  []string{"sink.0.http_authorization_wo_version"},
+							Description: "Sent in the HTTP \"Authorization\" header with each request (write-only). " +
+								"This value is **not** stored in Terraform state.",
+						},
+						"http_authorization_wo_version": {
+							Type:          schema.TypeInt,
+							Optional:      true,
+							ConflictsWith: []string{"sink.0.http_authorization"},
+							Description: "Version number for `http_authorization_wo`. Must be a positive integer (starting at `1`). " +
+								"Increment this value to trigger an authorization change when using `http_authorization_wo`.",
 						},
 						"http_custom_headers": {
 							Type: schema.TypeList,

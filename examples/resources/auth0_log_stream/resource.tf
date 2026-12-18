@@ -51,3 +51,18 @@ resource "auth0_log_stream" "datadog_secure" {
     datadog_api_key_wo_version = 1
   }
 }
+
+# This is an example of an HTTP log stream using a write-only authorization
+# header (recommended for security). The value is never stored in Terraform state.
+resource "auth0_log_stream" "http_secure" {
+  name = "HTTP (write-only authorization)"
+  type = "http"
+
+  sink {
+    http_endpoint                 = "https://example.com/logs"
+    http_content_type             = "application/json"
+    http_content_format           = "JSONLINES"
+    http_authorization_wo         = "AKIAXXXXXXXXXXXXXXXX"
+    http_authorization_wo_version = 1
+  }
+}

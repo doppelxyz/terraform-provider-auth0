@@ -55,7 +55,7 @@ func expandLogStream(data *schema.ResourceData) *management.LogStream {
 				logStream.Sink = expandLogStreamSinkAzureEventGrid(sink)
 			}
 		case management.LogStreamTypeHTTP:
-			logStream.Sink = expandLogStreamSinkHTTP(sink)
+			logStream.Sink = expandLogStreamSinkHTTP(data, sink)
 		case management.LogStreamTypeDatadog:
 			logStream.Sink = expandLogStreamSinkDatadog(data, sink)
 		case management.LogStreamTypeSplunk:
@@ -94,12 +94,19 @@ func expandLogStreamSinkAzureEventGrid(config cty.Value) *management.LogStreamSi
 	}
 }
 
-func expandLogStreamSinkHTTP(config cty.Value) *management.LogStreamSinkHTTP {
+func expandLogStreamSinkHTTP(data *schema.ResourceData, config cty.Value) *management.LogStreamSinkHTTP {
 	httpSink := &management.LogStreamSinkHTTP{
 		ContentFormat: value.String(config.GetAttr("http_content_format")),
 		ContentType:   value.String(config.GetAttr("http_content_type")),
 		Endpoint:      value.String(config.GetAttr("http_endpoint")),
-		Authorization: value.String(config.GetAttr("http_authorization")),
+	}
+
+	authorizationWO := config.GetAttr("http_authorization_wo")
+	if !authorizationWO.IsNull() &&
+		(data.IsNewResource() || data.HasChange("sink.0.http_authorization_wo_version")) {
+		httpSink.Authorization = value.String(authorizationWO)
+	} else {
+		httpSink.Authorization = value.String(config.GetAttr("http_authorization"))
 	}
 
 	customHeadersConfig := config.GetAttr("http_custom_headers")
