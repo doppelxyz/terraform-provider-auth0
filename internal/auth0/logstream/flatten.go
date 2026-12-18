@@ -44,7 +44,7 @@ func flattenLogStreamSink(data *schema.ResourceData, sink interface{}) []interfa
 	case *management.LogStreamSinkAzureEventGrid:
 		m = flattenLogStreamSinkAzureEventGrid(sinkType)
 	case *management.LogStreamSinkHTTP:
-		m = flattenLogStreamSinkHTTP(sinkType)
+		m = flattenLogStreamSinkHTTP(data, sinkType)
 	case *management.LogStreamSinkDatadog:
 		m = flattenLogStreamSinkDatadog(data, sinkType)
 	case *management.LogStreamSinkSplunk:
@@ -77,14 +77,21 @@ func flattenLogStreamSinkAzureEventGrid(o *management.LogStreamSinkAzureEventGri
 	}
 }
 
-func flattenLogStreamSinkHTTP(o *management.LogStreamSinkHTTP) interface{} {
-	return map[string]interface{}{
+func flattenLogStreamSinkHTTP(data *schema.ResourceData, o *management.LogStreamSinkHTTP) interface{} {
+	result := map[string]interface{}{
 		"http_endpoint":       o.GetEndpoint(),
 		"http_content_format": o.GetContentFormat(),
 		"http_content_type":   o.GetContentType(),
-		"http_authorization":  o.GetAuthorization(),
 		"http_custom_headers": o.CustomHeaders,
 	}
+
+	if v, ok := data.GetOk("sink.0.http_authorization_wo_version"); ok {
+		result["http_authorization_wo_version"] = v
+	} else {
+		result["http_authorization"] = o.GetAuthorization()
+	}
+
+	return result
 }
 
 func flattenLogStreamSinkDatadog(data *schema.ResourceData, o *management.LogStreamSinkDatadog) interface{} {
